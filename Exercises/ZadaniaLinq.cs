@@ -1,4 +1,5 @@
 using LinqConsoleLab.PL.Data;
+using LinqConsoleLab.PL.Models;
 
 namespace LinqConsoleLab.PL.Exercises;
 
@@ -16,7 +17,9 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie01_StudenciZWarszawy()
     {
-        throw Niezaimplementowano(nameof(Zadanie01_StudenciZWarszawy));
+        var query  = from s in DaneUczelni.Studenci where s.Miasto.Equals("Warsaw") select s.Imie+" "+s.Nazwisko+ " " + s.Miasto;
+        return query;
+        //throw Niezaimplementowano(nameof(Zadanie01_StudenciZWarszawy));
     }
 
     /// <summary>
@@ -29,8 +32,9 @@ public sealed class ZadaniaLinq
     /// FROM Studenci;
     /// </summary>
     public IEnumerable<string> Zadanie02_AdresyEmailStudentow()
-    {
-        throw Niezaimplementowano(nameof(Zadanie02_AdresyEmailStudentow));
+    {   var query = from s in DaneUczelni.Studenci select s.Email;
+        return query;
+        //throw Niezaimplementowano(nameof(Zadanie02_AdresyEmailStudentow));
     }
 
     /// <summary>
@@ -45,6 +49,8 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie03_StudenciPosortowani()
     {
+        var query = from s in DaneUczelni.Studenci orderby s.Nazwisko, s.Imie select s.NumerIndeksu + " " + s.Imie + " " + s.Nazwisko;
+        return query;
         throw Niezaimplementowano(nameof(Zadanie03_StudenciPosortowani));
     }
 
@@ -60,7 +66,15 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie04_PierwszyPrzedmiotAnalityczny()
     {
-        throw Niezaimplementowano(nameof(Zadanie04_PierwszyPrzedmiotAnalityczny));
+        var query = from s in DaneUczelni.Przedmioty where s.Kategoria.Equals("Analytics") select s.Nazwa+ " " + s.DataStartu;
+        if (query.Count() == 0)
+        {
+            Console.WriteLine("Brak.");
+            return Enumerable.Empty<string>();
+        }
+
+        return query.Take(1);
+        //throw Niezaimplementowano(nameof(Zadanie04_PierwszyPrzedmiotAnalityczny));
     }
 
     /// <summary>
@@ -77,6 +91,10 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie05_CzyIstniejeNieaktywneZapisanie()
     {
+        //var res = DaneUczelni.Zapisy.Where()
+        var query = DaneUczelni.Zapisy.Any(zapis => zapis.CzyAktywny) ? "0" : "1";
+        return [query];
+        
         throw Niezaimplementowano(nameof(Zadanie05_CzyIstniejeNieaktywneZapisanie));
     }
 
@@ -92,6 +110,8 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie06_CzyWszyscyProwadzacyMajaKatedre()
     {
+        var query = DaneUczelni.Prowadzacy.All(prowadzacy => prowadzacy.Katedra.Equals(null))? "0" : "1";
+        return [query];
         throw Niezaimplementowano(nameof(Zadanie06_CzyWszyscyProwadzacyMajaKatedre));
     }
 
@@ -106,6 +126,8 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie07_LiczbaAktywnychZapisow()
     {
+        var query = DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(true)).Count().ToString();
+        return [query];
         throw Niezaimplementowano(nameof(Zadanie07_LiczbaAktywnychZapisow));
     }
 
@@ -120,6 +142,8 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie08_UnikalneMiastaStudentow()
     {
+        var query = DaneUczelni.Studenci.Distinct().OrderBy(student => student.Miasto).Select(student => student.Miasto);
+        return query;
         throw Niezaimplementowano(nameof(Zadanie08_UnikalneMiastaStudentow));
     }
 
@@ -135,6 +159,8 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie09_TrzyNajnowszeZapisy()
     {
+        var query = DaneUczelni.Zapisy.OrderBy(zapis => zapis.DataZapisu).Select(zapis => zapis.DataZapisu + " " + zapis.StudentId + " " + zapis.PrzedmiotId).Take(5);
+        return query;
         throw Niezaimplementowano(nameof(Zadanie09_TrzyNajnowszeZapisy));
     }
 
@@ -151,6 +177,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie10_DrugaStronaPrzedmiotow()
     {
+        var query = DaneUczelni.Przedmioty.OrderBy(przedmiot => przedmiot.Nazwa).Skip(2).Take(2);
         throw Niezaimplementowano(nameof(Zadanie10_DrugaStronaPrzedmiotow));
     }
 
