@@ -92,7 +92,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie05_CzyIstniejeNieaktywneZapisanie()
     {
-        var query = DaneUczelni.Zapisy.Any(zapis => zapis.CzyAktywny) ? "0" : "1";
+        var query = DaneUczelni.Zapisy.Any(zapis => zapis.CzyAktywny) ? "1" : "0";
         return [query];
         
         throw Niezaimplementowano(nameof(Zadanie05_CzyIstniejeNieaktywneZapisanie));
@@ -126,7 +126,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie07_LiczbaAktywnychZapisow()
     {
-        var query = DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(1)).Count().ToString();
+        var query = DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(true)).Count().ToString();
         return [query];
         throw Niezaimplementowano(nameof(Zadanie07_LiczbaAktywnychZapisow));
     }
@@ -315,7 +315,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem()
     {
-        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(1)), student => student.Id, zapis => zapis.StudentId, (student, zapis) => new { student, zapis })
+        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(true)), student => student.Id, zapis => zapis.StudentId, (student, zapis) => new { student, zapis })
             .GroupBy(grr => grr.student.Imie + " " + grr.student.Nazwisko)
             .Where(group => group.Count() > 1).Select(group => group.Key + " " + group.Count());
         return query;
@@ -382,7 +382,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie04_MiastaILiczbaAktywnychZapisow()
     {
-        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(1)), student => student.Id, zap => zap.StudentId, (student, zap) => new {student, zap})
+        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(true)), student => student.Id, zap => zap.StudentId, (student, zap) => new {student, zap})
         .GroupBy(aaa => aaa.student.Miasto).OrderByDescending(aaa => aaa.Count()).Select(group => group.Key + " " + group.Count());
         return query;
         throw Niezaimplementowano(nameof(Wyzwanie04_MiastaILiczbaAktywnychZapisow));
