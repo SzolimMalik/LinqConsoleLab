@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using LinqConsoleLab.PL.Data;
 using LinqConsoleLab.PL.Models;
 
@@ -66,14 +67,14 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie04_PierwszyPrzedmiotAnalityczny()
     {
-        var query = from s in DaneUczelni.Przedmioty where s.Kategoria.Equals("Analytics") select s.Nazwa+ " " + s.DataStartu;
+        var query = DaneUczelni.Przedmioty.Where(przed => przed.Kategoria.Equals("Analytics")).Select(przed => przed.Nazwa + " " + przed.DataStartu).Take(1);
         if (query.Count() == 0)
         {
             Console.WriteLine("Brak.");
             return Enumerable.Empty<string>();
         }
 
-        return query.Take(1);
+        return query;
         //throw Niezaimplementowano(nameof(Zadanie04_PierwszyPrzedmiotAnalityczny));
     }
 
@@ -91,7 +92,6 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie05_CzyIstniejeNieaktywneZapisanie()
     {
-        //var res = DaneUczelni.Zapisy.Where()
         var query = DaneUczelni.Zapisy.Any(zapis => zapis.CzyAktywny) ? "0" : "1";
         return [query];
         
@@ -126,7 +126,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie07_LiczbaAktywnychZapisow()
     {
-        var query = DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(true)).Count().ToString();
+        var query = DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(1)).Count().ToString();
         return [query];
         throw Niezaimplementowano(nameof(Zadanie07_LiczbaAktywnychZapisow));
     }
@@ -142,9 +142,9 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie08_UnikalneMiastaStudentow()
     {
-        var query = DaneUczelni.Studenci.Distinct().OrderBy(student => student.Miasto).Select(student => student.Miasto);
+        var query = DaneUczelni.Studenci.GroupBy(s=>s.Miasto).OrderBy(student => student.Key).Select(student => student.Key);
         return query;
-        throw Niezaimplementowano(nameof(Zadanie08_UnikalneMiastaStudentow));
+        //throw Niezaimplementowano(nameof(Zadanie08_UnikalneMiastaStudentow));
     }
 
     /// <summary>
@@ -159,7 +159,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie09_TrzyNajnowszeZapisy()
     {
-        var query = DaneUczelni.Zapisy.OrderBy(zapis => zapis.DataZapisu).Select(zapis => zapis.DataZapisu + " " + zapis.StudentId + " " + zapis.PrzedmiotId).Take(5);
+        var query = DaneUczelni.Zapisy.OrderByDescending(zapis => zapis.DataZapisu).Select(zapis => zapis.DataZapisu + " " + zapis.StudentId + " " + zapis.PrzedmiotId).Take(5);
         return query;
         throw Niezaimplementowano(nameof(Zadanie09_TrzyNajnowszeZapisy));
     }
@@ -177,7 +177,8 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie10_DrugaStronaPrzedmiotow()
     {
-        var query = DaneUczelni.Przedmioty.OrderBy(przedmiot => przedmiot.Nazwa).Skip(2).Take(2);
+        var query = DaneUczelni.Przedmioty.OrderBy(przedmiot => przedmiot.Nazwa).Skip(2).Take(2).Select(przed => przed.Nazwa + " " + przed.Kategoria);
+        return query;
         throw Niezaimplementowano(nameof(Zadanie10_DrugaStronaPrzedmiotow));
     }
 
@@ -193,7 +194,9 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie11_PolaczStudentowIZapisy()
     {
-        throw Niezaimplementowano(nameof(Zadanie11_PolaczStudentowIZapisy));
+        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy, student => student.Id, zapis => zapis.StudentId, (student, zapis) => student.Imie + " " + student.Nazwisko + " " + zapis.DataZapisu).Select(result => result);
+        return query;
+        //throw Niezaimplementowano(nameof(Zadanie11_PolaczStudentowIZapisy));
     }
 
     /// <summary>
@@ -209,6 +212,9 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie12_ParyStudentPrzedmiot()
     {
+        var query = DaneUczelni.Zapisy.Join(DaneUczelni.Studenci, zapis => zapis.StudentId, student => student.Id, (zapis, student) => new { zapis, student })
+            .Join(DaneUczelni.Przedmioty, temp => temp.zapis.PrzedmiotId, przedmiot => przedmiot.Id, (temp, przedmiot) => new{student = temp.student.Imie + " " + temp.student.Nazwisko, przedmiot = przedmiot.Nazwa}).Select(result => result.student + " " + result.przedmiot);
+            return query;
         throw Niezaimplementowano(nameof(Zadanie12_ParyStudentPrzedmiot));
     }
 
@@ -224,7 +230,11 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie13_GrupowanieZapisowWedlugPrzedmiotu()
     {
-        throw Niezaimplementowano(nameof(Zadanie13_GrupowanieZapisowWedlugPrzedmiotu));
+        var query = DaneUczelni.Zapisy.Join(DaneUczelni.Przedmioty, zapis => zapis.PrzedmiotId, przedmiot => przedmiot.Id, (zapis, przedmiot) => new { zapis, przedmiot })
+            .GroupBy(temp => temp.przedmiot.Nazwa)
+            .Select(group => group.Key + " " + group.Count());
+        return query;
+        //throw Niezaimplementowano(nameof(Zadanie13_GrupowanieZapisowWedlugPrzedmiotu));
     }
 
     /// <summary>
@@ -241,6 +251,10 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie14_SredniaOcenaNaPrzedmiot()
     {
+        var query = DaneUczelni.Zapisy.Where(zapis => zapis.OcenaKoncowa != null).Join(DaneUczelni.Przedmioty, zapis => zapis.PrzedmiotId, przedmiot => przedmiot.Id, (zapis, przedmiot) => new { zapis, przedmiot })
+            .GroupBy(temp => temp.przedmiot.Nazwa)
+            .Select(group => group.Key + " " + group.Average(temp => temp.zapis.OcenaKoncowa));
+        return query;
         throw Niezaimplementowano(nameof(Zadanie14_SredniaOcenaNaPrzedmiot));
     }
 
@@ -257,7 +271,13 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie15_ProwadzacyILiczbaPrzedmiotow()
     {
-        throw Niezaimplementowano(nameof(Zadanie15_ProwadzacyILiczbaPrzedmiotow));
+        //LeftJoin jest dostępny od .NET 10
+        var query = DaneUczelni.Prowadzacy.GroupJoin(DaneUczelni.Przedmioty, prowadzacy => prowadzacy.Id, przedmiot => przedmiot.Id, (prowadzacy, przedmiot) => new {prowadzacy, przedmiot})
+            .SelectMany(joinedSet => joinedSet.przedmiot.DefaultIfEmpty(), (prowadzacy, przedmiot) => new{prowadzacy.prowadzacy.Imie, prowadzacy.prowadzacy.Nazwisko, przedmiot})
+            .GroupBy(aaa => aaa.Imie + " " + aaa.Nazwisko)
+            .Select(group => group.Key + " " + group.Count());
+        return query;
+        //throw Niezaimplementowano(nameof(Zadanie15_ProwadzacyILiczbaPrzedmiotow));
     }
 
     /// <summary>
@@ -274,6 +294,9 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie16_NajwyzszaOcenaKazdegoStudenta()
     {
+        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy.Where(zapis => zapis.OcenaKoncowa != null), student => student.Id, zapis => zapis.StudentId, (student, zapis) => new { student, zapis })
+            .GroupBy(aaa => aaa.student.Imie + " " + aaa.student.Nazwisko).Select(re => re.Key + " " + re.Max(aaa => aaa.zapis.OcenaKoncowa));
+        return query;
         throw Niezaimplementowano(nameof(Zadanie16_NajwyzszaOcenaKazdegoStudenta));
     }
 
@@ -292,6 +315,10 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem()
     {
+        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(1)), student => student.Id, zapis => zapis.StudentId, (student, zapis) => new { student, zapis })
+            .GroupBy(grr => grr.student.Imie + " " + grr.student.Nazwisko)
+            .Where(group => group.Count() > 1).Select(group => group.Key + " " + group.Count());
+        return query;
         throw Niezaimplementowano(nameof(Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem));
     }
 
@@ -309,6 +336,9 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie02_PrzedmiotyStartujaceWKwietniuBezOcenKoncowych()
     {
+        var query = DaneUczelni.Przedmioty.Where(przed => przed.DataStartu.Month.Equals(4)&& przed.DataStartu.Year.Equals(2026)).Join(DaneUczelni.Zapisy, przed => przed.Id, zapis => zapis.PrzedmiotId, (przed, zapis) => new { przed, zapis })
+        .GroupBy(przed => przed.przed.Nazwa).Where(group => group.Sum(temp => temp.zapis.OcenaKoncowa != null ? 1 : 0) == 0).Select(group => group.Key);
+        return query;
         throw Niezaimplementowano(nameof(Wyzwanie02_PrzedmiotyStartujaceWKwietniuBezOcenKoncowych));
     }
 
@@ -327,6 +357,13 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie03_ProwadzacyISredniaOcenNaIchPrzedmiotach()
     {
+        var query = DaneUczelni.Prowadzacy.GroupJoin(DaneUczelni.Przedmioty, prowadzacy => prowadzacy.Id, przedmiot => przedmiot.Id, (prowadzacy, przedmiot) => new {prowadzacy, przedmiot})
+            .SelectMany(joinedSet => joinedSet.przedmiot.DefaultIfEmpty(), (prowadzacy, przedmiot) => new{prowadzacy.prowadzacy.Imie, prowadzacy.prowadzacy.Nazwisko, przedmiot})
+            .GroupJoin(DaneUczelni.Zapisy, zapis => zapis.przedmiot.Id, przed => przed.PrzedmiotId, (zapis, przed) => new {zapis, przed})
+            .SelectMany(joinedSet => joinedSet.przed.DefaultIfEmpty(), (zapis, przedmiot) => new{zapis.zapis.Imie, zapis.zapis.Nazwisko, przedmiot})
+            .GroupBy(bbb => bbb.Imie + " " + bbb.Nazwisko).Select(group => group.Key + " " + group.Average(temp => temp.przedmiot != null ? temp.przedmiot.OcenaKoncowa : 0));
+        return query;
+            
         throw Niezaimplementowano(nameof(Wyzwanie03_ProwadzacyISredniaOcenNaIchPrzedmiotach));
     }
 
@@ -345,6 +382,9 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie04_MiastaILiczbaAktywnychZapisow()
     {
+        var query = DaneUczelni.Studenci.Join(DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny.Equals(1)), student => student.Id, zap => zap.StudentId, (student, zap) => new {student, zap})
+        .GroupBy(aaa => aaa.student.Miasto).OrderByDescending(aaa => aaa.Count()).Select(group => group.Key + " " + group.Count());
+        return query;
         throw Niezaimplementowano(nameof(Wyzwanie04_MiastaILiczbaAktywnychZapisow));
     }
 
